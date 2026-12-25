@@ -18,7 +18,7 @@
   const rand=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
   const rgba=(rgb,a)=>'rgba('+rgb+','+a+')';
   function make(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
-  const horizon=()=>H*(portrait?.43:.47);
+  const horizon=()=>H*(portrait?.40:.405);
   const ridge=x=>{const t=x/W; return H*(.103*Math.exp(-Math.pow((t-1.03)/.245,2))+.045*Math.exp(-Math.pow((t+.02)/.16,2))+.028*Math.sin(t*6.2+1.3));};
   function landAt(x,z){
     const t=x/W, h=horizon();
@@ -83,7 +83,7 @@
     sheets=[];
     for (const side of [32,80,176,Math.min(512,Math.round(texture.naturalWidth/3))]){
       const variants=[];
-      for (const tint of [0,.19,.41,.62]){
+      for (const tint of [0,.19,.32,.39,.51]){
         const c=make(side*3,side*2),p=c.getContext('2d');p.imageSmoothingEnabled=true;p.imageSmoothingQuality='high';p.drawImage(texture,0,0,c.width,c.height);
         if(tint){p.globalCompositeOperation='source-atop';p.fillStyle=rgba('9,31,27',tint);p.fillRect(0,0,c.width,c.height)}variants.push(c);
       }sheets.push({side,variants});
@@ -92,6 +92,40 @@
   const weights=[0,0,0,0,0,1,1,1,2,2,2,3,3,4,4,5,5,5,5,5];
   function build(){
     const r=rand(125707);flower=[];
+    // The far hillside is its own continuous carpet, not the leftover spaces
+    // between near flowers. Stratification evens the coverage across the view;
+    // varied families, spacing and scale keep it from looking like tiled confetti.
+    const horizonRows=portrait?36:42, distanceR=rand(294087);
+    // Smaller, more desaturated flowerheads occupy the crest itself.
+    // The strip of hills above the main carpet is therefore flowering too.
+    for(let row=0;row<(portrait?7:8);row++){
+      const pitch=6.0+row*.32, across=Math.ceil(W/pitch)+2;
+      for(let col=-1;col<across;col++){
+        const x=(col+distanceR()*.88+(row%2)*.43)*pitch,t=x/W;
+        const crest=horizon()-ridge(x)+H*(-.026+Math.sin(t*5.5)*.013+Math.cos(t*14)*.013*.54);
+        const base=landAt(x,.012),blend=(row+.75)/(portrait?7:8);
+        const y=crest+(base-crest)*blend+4+distanceR()*2.7;
+        const size=(6.8+blend*2.9+distanceR()*2.8)*clamp(H/850,.75,1.25);
+        flower.push({x,y,size,type:[0,1,2,3][(distanceR()*4)|0],layer:4,flip:distanceR()<.5?1:-1,bend:(distanceR()-.5)*.52,z:.006,phase:distanceR()*TAU,dx:0,dy:0,vx:0,vy:0,plate:true});
+      }
+    }
+    for(let row=0;row<horizonRows;row++){
+      const baseZ=.009+.46*Math.pow((row+.5)/horizonRows,1.30);
+      const pitch=6.7+30*baseZ;
+      const across=Math.ceil(W/pitch)+3;
+      for(let col=-1;col<across-1;col++){
+        const x=(col+distanceR()*.89+(row%2)*.45)*pitch;
+        const z=clamp(baseZ+(distanceR()-.5)*.014,.006,.48);
+        const drift=.5+.5*Math.sin(x/W*18.3+z*19.8)*Math.cos(x/W*8.7-z*12);
+        const mix=distanceR();
+        const type=mix<.37?(drift>.46?0:1):mix<.68?2:mix<.93?3:4;
+        const scale=clamp(H/850,.74,1.34);
+        const size=(7.8+Math.pow(z/.48,1.12)*(33+11*distanceR()))*scale*(.83+.31*distanceR());
+        const y=landAt(x,z)+(distanceR()-.5)*(4+z*5);
+        const forceLive=row>=8&&row<34&&distanceR()<.11;
+        flower.push({x,y,size,type,layer:z<.13?3:2,flip:distanceR()<.5?1:-1,bend:(distanceR()-.5)*.60,z,phase:distanceR()*TAU,dx:0,dy:0,vx:0,vy:0,plate:!forceLive,forceLive});
+      }
+    }
     const amount=Math.round(clamp(W*(portrait?.76:.71),240,1320));const hs=clamp(H/820,.68,1.47);
     for(let i=0;i<amount;i++){
       const z=Math.pow((i+.5)/amount,.91);
@@ -137,7 +171,7 @@
       p.headY=p.y-p.size*.79*Math.cos(p.bend);p.headX=p.x+p.size*.79*Math.sin(p.bend);
     }
     const still=[],live=[];
-    for(const f of flower) ((f.plate || f.size<(portrait?16:22) || (f.size < (portrait?33:46) && live.length%4!==0))?still:live).push(f);
+    for(const f of flower) ((!f.forceLive && (f.plate || f.size<(portrait?16:22) || (f.size < (portrait?33:46) && live.length%4!==0)))?still:live).push(f);
     for(const f of still)renderPlant(bg,f,0);
     bg.setTransform(D,0,0,D,0,0);flower=live;
   }
