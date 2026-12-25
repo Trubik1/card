@@ -24,7 +24,7 @@
   <meta property="og:url" content="https://trubik.is-a.dev/" />
   <meta property="og:site_name" content="Trubik (Trubik1)" />
   <meta property="og:locale" content="ru_RU" />
-  <meta property="og:image" content="https://trubik.is-a.dev/assets/nocturne/social.jpg" />
+  <meta property="og:image" content="https://trubik.is-a.dev/assets/nocturne/social-winds.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Trubik: ночной луг и Ам Ням в очках за ноутбуком" />
@@ -33,7 +33,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Trubik (Trubik1) — Официальный сайт & Портфолио" />
   <meta name="twitter:description" content="Сайты, Telegram-приложения и эксперименты с кодом. Снимки работ и публичные проекты Trubik." />
-  <meta name="twitter:image" content="https://trubik.is-a.dev/assets/nocturne/social.jpg" />
+  <meta name="twitter:image" content="https://trubik.is-a.dev/assets/nocturne/social-winds.jpg" />
 
   <!-- Семантическая микроразметка Schema.org (JSON-LD) для Google и Яндекс Графа Знаний -->
   <script type="application/ld+json">
@@ -96,61 +96,55 @@
   <link rel="shortcut icon" href="/favicon.ico" />
 
 <link rel="preload" href="assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="midnight.css?v=nocturne-1">
+<link rel="stylesheet" href="midnight.css?v=winds-nocturne-1">
 </head>
 
 <body>
-<a class="skip" href="#content">Перейти к работам</a>
+<a class="skip" href="#content">Перейти к содержанию</a>
 <svg xmlns="http://www.w3.org/2000/svg" class="svg-defs" aria-hidden="true"><defs>
-<symbol id="petals" viewBox="0 0 40 40"><g fill="currentColor"><ellipse cx="20" cy="10" rx="4.3" ry="9"/><ellipse cx="20" cy="10" rx="4.3" ry="9" transform="rotate(60 20 20)"/><ellipse cx="20" cy="10" rx="4.3" ry="9" transform="rotate(120 20 20)"/><ellipse cx="20" cy="10" rx="4.3" ry="9" transform="rotate(180 20 20)"/><ellipse cx="20" cy="10" rx="4.3" ry="9" transform="rotate(240 20 20)"/><ellipse cx="20" cy="10" rx="4.3" ry="9" transform="rotate(300 20 20)"/></g><circle cx="20" cy="20" r="3.1" fill="#204b3a"/></symbol>
-<symbol id="telegram-plane" viewBox="0 0 24 24"><path fill="currentColor" d="M20.7 3.9 2.9 10.7c-1.2.5-1.2 1.2-.2 1.5l4.6 1.5 10.2-6.5c.5-.3.8-.1.4.3L9.7 15l-.3 4.1c.5 0 .7-.2 1-.5l2.2-2.1 4.6 3.4c.9.5 1.5.3 1.7-.9l3-14.1c.3-1.2-.4-1.7-1.2-1Z"/></symbol>
 <symbol id="arrow-ne" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol id="arrow-down" viewBox="0 0 24 24"><path d="M12 4v15m-7-7 7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6m0 6 7-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
-<div class="cover" id="profile">
-  <div class="night-world" id="night-world" aria-hidden="true">
-    <picture class="meadow-still"><source media="(max-width:640px) and (orientation:portrait)" srcset="assets/nocturne/meadow-mobile.webp"><img src="assets/nocturne/meadow-wide.webp" alt="" fetchpriority="high" width="1920" height="1080"></picture>
+<div class="night-world" id="night-world" aria-hidden="true">
+    <picture class="meadow-still"><source media="(max-width:640px) and (orientation:portrait)" srcset="assets/nocturne/winds-mobile.webp"><img src="assets/nocturne/winds-wide.webp" alt="" fetchpriority="high" width="1920" height="1080"></picture>
     <canvas id="night-landscape"></canvas><canvas id="night-flowers"></canvas>
   </div>
-  <div class="night-veil" aria-hidden="true"></div>
+<div class="cover" id="profile">
   <header class="mast frame">
-    <a class="wordlogo" href="#profile" aria-label="Trubik, на главную"><svg aria-hidden="true"><use href="#petals"/></svg><span>trubik</span></a>
+
     <nav aria-label="Разделы"><a href="#sites">Работы</a><a href="#code">Код</a><a href="#contacts">Контакты</a></nav>
-    <a class="top-contact" data-contact="telegram" href="https://t.me/Trubik1" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#telegram-plane"/></svg> Telegram</a>
+    <a class="top-contact" data-contact="telegram" href="https://t.me/Trubik1" target="_blank" rel="noopener noreferrer"><img class="telegram-glyph" src="assets/nocturne/telegram.svg" width="20" height="20" alt=""> Telegram</a>
   </header>
   <div class="hero-copy">
-    <div class="hero-intro" aria-hidden="true"><span></span> личное портфолио <span></span></div>
+
     <h1 id="headline">Trubik</h1>
     <p>Делаю сайты, Telegram-приложения<br>и виртуальные лаборатории.</p>
   </div>
   <picture class="character"><source srcset="assets/midnight/om-nom-384.webp 384w, assets/midnight/om-nom-768.webp 768w" sizes="(max-width:640px) 174px, (max-width:1000px) 165px, 240px"><img src="assets/midnight/om-nom-384.webp" width="384" height="384" alt="Ам Ням в чёрных очках за ноутбуком с надписью Trubik" fetchpriority="high"></picture>
-  <a class="to-work" href="#sites"><span class="scroll-disc"><svg aria-hidden="true"><use href="#arrow-down"/></svg></span><span>К работам</span></a>
-  <p class="field-cue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h10c2.6 0 3.1-3.4.5-3.4M2 12h15c3.2 0 3.7-4.1.7-4.1M4 16h7c2.3 0 2.8 3 .5 3"/></svg><span class="for-mouse">Проведи по цветам</span><span class="for-touch">Коснись цветов</span></p>
+
+
 </div>
 <main id="content">
   <section class="gallery section frame" id="sites" aria-labelledby="gallery-title">
     <span id="projects" class="anchor-alias" aria-hidden="true"></span>
-    <header class="sec-head"><div class="chapter"><span>01</span> / Галерея</div>
-      <div class="heading-row"><h2 id="gallery-title">Избранные <em>работы</em></h2><p>Две витрины для бизнеса.<br>Нажми на снимок, чтобы рассмотреть детали.</p></div>
+    <header class="sec-head">
+      <div class="heading-row"><h2 id="gallery-title">Мои <em>работы</em></h2><p>Два сайта для бизнеса: от выбора букета до записи в студию.</p></div>
     </header>
     <div class="work-grid">
       <article class="work work-flower" id="studies-flowers">
         <a class="proof" data-shot="0" href="assets/studies/flower-portfolio.webp" aria-label="Увеличить снимок цветочной витрины">
-          <span class="proof-fig" aria-hidden="true">FIG. 01</span>
           <img src="assets/studies/flower-portfolio.webp" width="1096" height="491" alt="Первый экран цветочной витрины: светлая страница с фотографией пастельного букета" decoding="async" loading="lazy">
           <span class="zoom" aria-hidden="true"><svg><use href="#expand"/></svg></span>
         </a>
-        <div class="caption"><div><p class="category">Веб-дизайн · каталог</p><h3>Витрина букетов</h3></div><span class="folio" aria-hidden="true">01</span></div>
+        <div class="caption"><div><p class="category">Веб-дизайн · каталог</p><h3>Витрина букетов</h3></div></div>
         <p class="case-copy">На первом экране букет снят крупно. Дальше можно выбрать композицию в каталоге и связаться с магазином.</p>
       </article>
       <article class="work work-auto" id="studies-detailing">
         <a class="proof" data-shot="1" href="assets/studies/detailing-portfolio.webp" aria-label="Увеличить снимок сайта детейлинг-студии">
-          <span class="proof-fig" aria-hidden="true">FIG. 02</span>
           <img src="assets/studies/detailing-portfolio.webp" width="1096" height="420" alt="Первый экран сайта детейлинг-студии: крупный план кузова и контрастная типографика" decoding="async" loading="lazy">
           <span class="zoom" aria-hidden="true"><svg><use href="#expand"/></svg></span>
         </a>
-        <div class="caption"><div><p class="category">Веб-дизайн · услуги</p><h3>Детейлинг-студия</h3></div><span class="folio" aria-hidden="true">02</span></div>
+        <div class="caption"><div><p class="category">Веб-дизайн · услуги</p><h3>Детейлинг-студия</h3></div></div>
         <p class="case-copy">Блики на кузове, видео процесса и короткий путь от списка услуг к разговору со студией.</p>
       </article>
     </div>
@@ -158,11 +152,11 @@
   </section>
   <section class="lab" id="code" aria-labelledby="code-title">
     <div class="frame section">
-      <header class="sec-head"><div class="chapter"><span>02</span> / Разработка</div><div class="heading-row"><h2 id="code-title">Открытый <em>код</em></h2><p>Личные проекты. У каждого есть репозиторий, где можно заглянуть внутрь.</p></div></header>
-      <div class="feature" id="featured-fizlab"><div class="feature-copy"><p class="mini-kicker">React · TypeScript · Canvas</p><h3>FizLab</h3><p>Виртуальная лаборатория по физике. Потяни груз, отпусти маятник и сравни измерения с формулой.</p><a class="feature-link" href="https://github.com/Trubik1/FizLab" target="_blank" rel="noopener noreferrer">Исходный код <svg aria-hidden="true"><use href="#arrow-ne"/></svg></a></div>
-      <a class="lab-shot" data-shot="2" href="assets/midnight/fizlab.webp" aria-label="Увеличить снимок FizLab"><img src="assets/midnight/fizlab.webp" width="1150" height="750" loading="lazy" decoding="async" alt="FizLab: интерфейс виртуального физического эксперимента"><span class="zoom" aria-hidden="true"><svg><use href="#expand"/></svg></span></a></div>
+      <header class="sec-head"><div class="heading-row"><h2 id="code-title">Открытый <em>код</em></h2><p>Код и история моих проектов в <a class="inline-ref" data-contact="github" href="https://github.com/Trubik1" target="_blank" rel="noopener noreferrer">GitHub ↗</a>.</p></div></header>
+      <div class="feature" id="featured-fizlab"><div class="feature-copy"><p class="mini-kicker">React · TypeScript · Canvas</p><h3>FizLab</h3><p>Виртуальные опыты по физике. На снимке комета огибает звезду: у ближнего края орбиты её скорость растёт.</p><a class="feature-link" href="https://github.com/Trubik1/FizLab" target="_blank" rel="noopener noreferrer">Исходный код <svg aria-hidden="true"><use href="#arrow-ne"/></svg></a></div>
+      <a class="lab-shot" data-shot="2" href="assets/nocturne/fizlab-kepler-context.webp" aria-label="Увеличить снимок FizLab"><img src="assets/nocturne/fizlab-kepler.webp" width="736" height="559" loading="lazy" decoding="async" alt="Опыт «Законы Кеплера» в FizLab: орбита кометы, звезда, равные площади и векторы движения"><span class="zoom" aria-hidden="true"><svg><use href="#expand"/></svg></span></a></div>
       <div class="repo-list" id="repo-projects">
-        <article class="repo nexo"><div class="nexo-id"><img src="assets/midnight/nexogram.png" width="56" height="56" loading="lazy" decoding="async" alt="Значок NexoGram: белый бумажный самолётик с синей буквой N"><div><h3>NexoGram</h3><p>Два форка Telegram: на базе AyuGram для компьютера и exteraGram для Android.</p></div></div><div class="repo-links"><a href="https://github.com/Trubik1/nexogram" target="_blank" rel="noopener noreferrer">Desktop <span aria-hidden="true">↗</span></a><a href="https://github.com/Trubik1/NexoGram_android" target="_blank" rel="noopener noreferrer">Android <span aria-hidden="true">↗</span></a></div></article>
+        <article class="repo nexo"><div class="nexo-id"><img src="assets/nocturne/nexogram-android.webp" width="56" height="56" loading="lazy" decoding="async" alt="Значок NexoGram из Android-клиента"><div><h3>NexoGram</h3><p>Два форка Telegram: на базе AyuGram для компьютера и exteraGram для Android.</p></div></div><div class="repo-links"><a href="https://github.com/Trubik1/nexogram" target="_blank" rel="noopener noreferrer">Desktop <span aria-hidden="true">↗</span></a><a href="https://github.com/Trubik1/NexoGram_android" target="_blank" rel="noopener noreferrer">Android <span aria-hidden="true">↗</span></a></div></article>
         <article class="repo"><div><h3>Two-US</h3><p>Telegram-приложение для двоих: отвечаете на вопрос дня и открываете ответы друг друга.</p></div><div class="repo-links"><a href="https://github.com/Trubik1/Two-US" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></div></article>
         <article class="repo"><div><h3>Secret Santa</h3><p>Списки желаний и бронирование подарков, чтобы не подарить одно и то же.</p></div><div class="repo-links"><a href="https://github.com/Trubik1/Secret-Santa" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></div></article>
         <article class="repo"><div><h3>room</h3><p>Трёхмерная комната на Three.js. В ней можно поменять время суток или включить дождь.</p></div><div class="repo-links"><a href="https://github.com/Trubik1/room" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></div></article>
@@ -172,17 +166,17 @@
     </div>
   </section>
   <section class="practice section frame" id="services" aria-labelledby="practice-title">
-    <div class="chapter"><span>03</span> / Сотрудничество</div>
+
     <div class="practice-grid"><div><h2 id="practice-title">Как <em>работаю</em></h2><p class="practice-intro">Собираю сайты, ботов и Mini Apps для Telegram. Для задач с изображениями работаю с компьютерным зрением.</p></div>
-    <ol class="steps" id="process"><li><span>01</span><div><h3>Разбираемся в задаче</h3><p>Что должен уметь продукт и кто будет им пользоваться?</p></div></li><li><span>02</span><div><h3>Смотрим прототип</h3><p>Показываю рабочий сценарий. Его можно пройти и поправить до разработки.</p></div></li><li><span>03</span><div><h3>Собираю и проверяю</h3><p>От интерфейса и логики до проверки на телефоне.</p></div></li></ol></div>
+    <ol class="steps" id="process"><li><div><h3>Разбираемся в задаче</h3><p>Что должен уметь продукт и кто будет им пользоваться?</p></div></li><li><div><h3>Смотрим прототип</h3><p>Показываю рабочий сценарий. Его можно пройти и поправить до разработки.</p></div></li><li><div><h3>Собираю и проверяю</h3><p>От интерфейса и логики до проверки на телефоне.</p></div></li></ol></div>
   </section>
 </main>
 <footer class="contact" id="contacts">
-  <div class="frame foot-wrap"><div class="chapter"><span>04</span> / Связь</div><div class="foot-hero"><div><h2>Есть <em>идея?</em></h2><p>Расскажи, что хочется сделать.</p></div><a class="big-contact" data-contact="telegram" href="https://t.me/Trubik1" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#telegram-plane"/></svg> Написать в Telegram</a></div>
-    <div class="foot-bottom"><a class="wordlogo" href="#profile" aria-label="Trubik, наверх"><svg aria-hidden="true"><use href="#petals"/></svg><span>trubik</span></a><div class="foot-social"><a data-contact="github" href="https://github.com/Trubik1" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a data-contact="channel" href="https://t.me/Trubik11" target="_blank" rel="noopener noreferrer">Telegram-канал ↗</a></div><button hidden id="copy-handle" type="button" aria-label="Скопировать ник @Trubik1">@Trubik1 <span aria-hidden="true">⧉</span></button><span class="sr" id="copy-status" role="status"></span></div>
+  <div class="frame foot-wrap"><div class="foot-hero"><div><h2>Есть <em>идея?</em></h2><p>Обсудим в личке. За разработкой можно следить в <a class="inline-ref" data-contact="channel" href="https://t.me/Trubik11" target="_blank" rel="noopener noreferrer">канале ↗</a>.</p></div><a class="big-contact" data-contact="telegram" href="https://t.me/Trubik1" target="_blank" rel="noopener noreferrer"><img class="telegram-glyph" src="assets/nocturne/telegram.svg" width="20" height="20" alt=""> Написать в Telegram</a></div>
+
   </div>
 </footer>
-<dialog id="viewer" aria-labelledby="viewer-title"><div class="viewer-shell"><header><span id="viewer-count">01 / 03</span><button type="button" id="viewer-close" aria-label="Закрыть просмотр" autofocus>✕</button></header><figure><img id="viewer-img" alt=""><figcaption><div><p class="category">Снимок проекта</p><h2 id="viewer-title"></h2></div><div class="viewer-nav"><button type="button" id="viewer-prev" aria-label="Предыдущий снимок">←</button><button type="button" id="viewer-next" aria-label="Следующий снимок">→</button></div></figcaption></figure></div></dialog>
-<script src="config.js" defer></script><script src="midnight.js?v=studio-1" defer></script>
-<script defer src="nocturne.js?v=field-1"></script>
+<dialog id="viewer" aria-labelledby="viewer-title"><div class="viewer-shell"><header><button type="button" id="viewer-close" aria-label="Закрыть просмотр" autofocus>✕</button></header><figure><img id="viewer-img" alt=""><figcaption><div><p class="category">Снимок проекта</p><h2 id="viewer-title"></h2></div><div class="viewer-nav"><button type="button" id="viewer-prev" aria-label="Предыдущий снимок">←</button><button type="button" id="viewer-next" aria-label="Следующий снимок">→</button></div></figcaption></figure></div></dialog>
+<script src="config.js" defer></script><script src="midnight.js?v=winds-1" defer></script>
+<script defer src="nocturne.js?v=winds-1"></script><script defer src="headwind.js?v=1"></script>
 </body></html>

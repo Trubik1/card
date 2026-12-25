@@ -18,15 +18,16 @@
   const rand=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
   const rgba=(rgb,a)=>'rgba('+rgb+','+a+')';
   function make(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
-  const horizon=()=>H*(portrait?.476:.555);
+  const horizon=()=>H*(portrait?.43:.47);
+  const ridge=x=>{const t=x/W; return H*(.103*Math.exp(-Math.pow((t-1.03)/.245,2))+.045*Math.exp(-Math.pow((t+.02)/.16,2))+.028*Math.sin(t*6.2+1.3));};
   function landAt(x,z){
     const t=x/W, h=horizon();
-    return h+(H-h+H*.13)*z+H*(.014*Math.sin(t*7.1+.5)+.009*Math.sin(t*12.1+1.3))*(1-z);
+    return h+(H-h+H*.15)*z-ridge(x)*(1-z)+H*(.014*Math.sin(t*7.1+.5)+.009*Math.sin(t*12.1+1.3))*(1-z);
   }
   function sky(){
     const r=rand(70314);
     const horizonY=horizon();
-    const g=bg.createLinearGradient(0,0,0,H);g.addColorStop(0,'#03070e');g.addColorStop(.29,'#091622');g.addColorStop(.51,'#163034');g.addColorStop(.66,'#10211f');g.addColorStop(1,'#06110e');
+    const g=bg.createLinearGradient(0,0,0,H);g.addColorStop(0,'#03070e');g.addColorStop(.29,'#091622');g.addColorStop(.51,'#102528');g.addColorStop(.66,'#10211f');g.addColorStop(1,'#06110e');
     bg.fillStyle=g;bg.fillRect(0,0,W,H);
     const halo=(cx,cy,rx,ry,rgb,alpha)=>{
       bg.save();bg.translate(cx,cy);bg.scale(rx,ry);const grad=bg.createRadialGradient(0,0,.01,0,0,1);
@@ -51,14 +52,14 @@
     // Distant tree line in three mist-softened silhouettes and a near-green meadow.
     [[-.026,'#122b2c',.013],[.002,'#0c2523',.009],[.023,'#10251f',.006]].forEach(([offset,col,a],layer)=>{
       bg.beginPath();bg.moveTo(0,H); for(let x=-5;x<=W+9;x+=3){
-        const t=x/W;const n=horizonY+H*(offset+Math.sin(t*(5.5+layer)+layer)*a+Math.cos(t*14+layer*2)*a*.54)+H*(r()-.5)*.0025;
+        const t=x/W;const n=horizonY-ridge(x)+H*(offset+Math.sin(t*(5.5+layer)+layer)*a+Math.cos(t*14+layer*2)*a*.54)+H*(r()-.5)*.0025;
         bg.lineTo(x,n);
       }bg.lineTo(W,H);bg.closePath();bg.fillStyle=col;bg.fill();
     });
     const ground=bg.createLinearGradient(0,horizonY*.996,0,H);ground.addColorStop(0,'rgba(30,56,43,0)');ground.addColorStop(.10,'#183226');ground.addColorStop(.47,'#142b1f');ground.addColorStop(1,'#09160f');bg.fillStyle=ground;bg.fillRect(0,horizonY,W,H-horizonY);
     const haze=bg.createLinearGradient(0,horizonY-H*.028,0,horizonY+H*.07);haze.addColorStop(0,'rgba(109,154,137,0)');haze.addColorStop(.38,'rgba(109,154,137,.14)');haze.addColorStop(1,'rgba(109,154,137,0)');bg.fillStyle=haze;bg.fillRect(0,horizonY-H*.032,W,H*.11);
     // Depth-dependent foliage: fine distant brushwork grows into individual blades.
-    const n=Math.round(Math.min(11000,Math.max(2750,W*6.4))), rows=10, batches=Array.from({length:rows},()=>[]);
+    const n=Math.round(Math.min(11000,Math.max(2750,W*6.9))), rows=10, batches=Array.from({length:rows},()=>[]);
     for(let i=0;i<n;i++){const z=Math.pow(r(),1.12),x=(r()*1.05-.025)*W,y=landAt(x,z);batches[Math.min(rows-1,Math.floor(z*rows))].push([x,y,z]);}
     const greens=['#284335','#1d3a2c','#324837','#3c5440','#182e23','#213b2c','#3e5945','#2c4432','#13281d'];
     for(let k=0;k<rows;k++){
@@ -69,7 +70,7 @@
     }
     // Tiny distant blooms have their own point scale; nearby specimens are not painted into this plate.
     const accents=['174,188,153','147,170,153','139,142,172','180,164,125','126,152,176'];
-    for(let i=0;i<Math.min(4800,W*2.75);i++){
+    for(let i=0;i<Math.min(6400,W*3.9);i++){
       const z=Math.pow(r(),2)*.69+.013,x=r()*W,y=landAt(x,z)-(2.8+7*z)*r(),s=.24+z*(r()+.6)*.95;
       bg.beginPath();bg.ellipse(x,y,s*(1.1+r()*.8),s*.68,0,0,TAU);bg.fillStyle=rgba(accents[Math.floor(r()*accents.length)],.16+r()*.42);bg.fill();
     }
@@ -91,13 +92,13 @@
   const weights=[0,0,0,0,0,1,1,1,2,2,2,3,3,4,4,5,5,5,5,5];
   function build(){
     const r=rand(125707);flower=[];
-    const amount=Math.round(clamp(W*(portrait?.34:.32),109,590));const hs=clamp(H/820,.68,1.47);
+    const amount=Math.round(clamp(W*(portrait?.76:.71),240,1320));const hs=clamp(H/820,.68,1.47);
     for(let i=0;i<amount;i++){
-      const z=Math.pow((i+.5)/amount,1.05);
+      const z=Math.pow((i+.5)/amount,.91);
       const x=(r()*1.095-.045)*W;
       const y=landAt(x,z)+(r()-.5)*(2+z*8);
       const flank=Math.pow(Math.abs(x/W-.5)*2,1.5);
-      let size=(4.4+Math.pow(z,1.65)*(69+68*r()+flank*37))*hs;
+      let size=(5.8+Math.pow(z,1.42)*(88+96*r()+flank*61))*hs;
       const type=weights[Math.floor(r()*weights.length)];if(type===5)size*=1.34;if(type===4)size*=1.18;
       let bend=(r()-.5)*(.48+z*.29)+(x/W-.5)*.035;
       const flip=r()>.50?-1:1;
@@ -106,13 +107,13 @@
     }
     // Natural plants rarely grow at even intervals: a pale ribbon of flowers follows
     // the contour, then breaks into little drifts through the middle distance.
-    const clusters=Math.round(clamp(W*.046,20,75));
+    const clusters=Math.round(clamp(W*.14,39,213));
     for(let k=0;k<clusters;k++){
-      const nx=r()*1.08-.04,nz=.17+r()*.40+.062*Math.sin(nx*8+1.8),family=[0,1,2,3,4][Math.floor(r()*5)];
-      const copies=2+Math.floor(r()*4);
+      const nx=r()*1.08-.04,nz=.05+r()*.78+.092*Math.sin(nx*8+1.8),family=[0,1,2,3,4][Math.floor(r()*5)];
+      const copies=4+Math.floor(r()*5);
       for(let j=0;j<copies;j++){
-        const z=clamp(nz+(r()-.5)*.079,.11,.70),x=(nx+(r()-.5)*.047)*W;
-        const size=(4+z*z*(64+r()*81))*hs*(family===4?1.20:1);
+        const z=clamp(nz+(r()-.5)*.079,.04,.90),x=(nx+(r()-.5)*.047)*W;
+        const size=(5.4+z*z*(82+r()*111))*hs*(family===4?1.20:1);
         const y=landAt(x,z)+(r()-.5)*4;
         flower.push({x,y,size,type:j===0?5:family,layer:z<.33?2:1,flip:r()<.5?1:-1,bend:(r()-.5)*.63,z,phase:r()*TAU,dx:0,dy:0,vx:0,vy:0});
       }
@@ -125,26 +126,43 @@
       flower.push({x,y,size,type,layer:ny<.70?1:0,flip:r()<.5?1:-1,bend:(r()-.46)*.26,z:clamp((y-horizon())/(H-horizon()),0,1),phase:r()*TAU,dx:0,dy:0,vx:0,vy:0})
     }
     function Hs(){return clamp(H*(portrait?.118:.135),66,145)}
+    for (let i=0;i<Math.round(Math.min(3000,W*1.45));i++) {
+      const x=(r()*1.025-.013)*W, z=.023+(.2+.81*Math.pow(.5+.5*Math.sin(x/W*10.4+.9),1.6))*.70*Math.pow(r(),.85);
+      const y=landAt(x,z)+(r()-.5)*5, size=(3.8+z*z*(59+72*r()))*hs;
+      flower.push({x,y,size,type:[0,0,1,2,3,4][(r()*6)|0],layer:z<.19?3:2,flip:r()<.5?-1:1,bend:(r()-.5)*.65,z,phase:r()*TAU,dx:0,dy:0,vx:0,vy:0,plate:true});
+    }
     flower.sort((a,b)=>a.y-b.y);
     for(const p of flower){
       const cand=sheets.find(s=>s.side>=p.size*D*.81)||sheets.at(-1);p.sheet=cand.variants[p.layer];p.cell=cand.side;
       p.headY=p.y-p.size*.79*Math.cos(p.bend);p.headX=p.x+p.size*.79*Math.sin(p.bend);
     }
+    const still=[],live=[];
+    for(const f of flower) ((f.plate || f.size<(portrait?16:22) || (f.size < (portrait?33:46) && live.length%4!==0))?still:live).push(f);
+    for(const f of still)renderPlant(bg,f,0);
+    bg.setTransform(D,0,0,D,0,0);flower=live;
+  }
+  let breeze=0,lastPaint=0;
+  function renderPlant(canvasCtx,p,wind){
+      const size=p.size,angle=p.bend+wind+Math.atan2(p.dx,size*.80)*.97,co=Math.cos(angle),si=Math.sin(angle);
+      const sx=p.flip*size/p.cell,sy=clamp(1-p.dy/(size*.85),.56,1.28)*size/p.cell,ox=p.x+p.dx*.24,oy=p.y+p.dy*.15;
+      canvasCtx.setTransform(D*co*sx,D*si*sx,-D*si*sy,D*co*sy,D*ox,D*oy);
+      canvasCtx.drawImage(p.sheet,(p.type%3)*p.cell,Math.floor(p.type/3)*p.cell,p.cell,p.cell,-p.cell*.5,-p.cell*.983,p.cell,p.cell);
   }
   function paint(canvasCtx=ctx){
     canvasCtx.setTransform(1,0,0,1,0,0);canvasCtx.clearRect(0,0,front.width,front.height);canvasCtx.imageSmoothingEnabled=true;canvasCtx.imageSmoothingQuality='medium';
     for(const p of flower){
-      const size=p.size, angle=p.bend+Math.atan2(p.dx,size*.80)*.97,co=Math.cos(angle),si=Math.sin(angle);
-      const sx=p.flip*size/p.cell, sy=clamp(1-p.dy/(size*.85),.56,1.28)*size/p.cell,ox=p.x+p.dx*.24,oy=p.y+p.dy*.15;
-      // Axis is pinned to the earth; bloom and leaves move together, roots give by only a fraction.
-      canvasCtx.setTransform(D*co*sx,D*si*sx,-D*si*sy,D*co*sy,D*ox,D*oy);
-      canvasCtx.drawImage(p.sheet,(p.type%3)*p.cell,Math.floor(p.type/3)*p.cell,p.cell,p.cell,-p.cell*.5,-p.cell*.983,p.cell,p.cell);
+      // Long travelling gusts cross the field; neighbours share a wave but not the same phase.
+      const local=p.x/W, breath=reduce.matches?0:((.049*Math.sin(breeze*1.26-local*7.2+p.z*.8)+.029*Math.sin(breeze*.74+local*10.1-p.z*3)+.018*Math.sin(breeze*1.7+p.phase))*(.50+p.z*.65));
+      renderPlant(canvasCtx,p,breath);
     }
     canvasCtx.setTransform(1,0,0,1,0,0);
   }
   function draw(t){
-    frame=0;if(!ready||!seen||document.hidden) return;
-    const dt=previous?clamp((t-previous)/1000,.002,.035):1/60;previous=t;let motion=false;
+    frame=0;if(!ready||document.hidden) return;
+    const step=pointer.active&&pointer.kind!=='touch'?24:(portrait?48:39);
+    if(!reduce.matches && lastPaint && t-lastPaint<step-1){frame=requestAnimationFrame(draw);return;}
+    lastPaint=t; const dt=previous?clamp((t-previous)/1000,.002,.055):1/30;previous=t;
+    if(!reduce.matches)breeze+=dt;let motion=false;
     const radius=clamp(W*(portrait?.24:.128),84,199);
     for(const p of flower){
       let tx=0,ty=0;
@@ -163,13 +181,13 @@
       const changing=Math.abs(p.vx)+Math.abs(p.vy)>.18||Math.abs(tx-p.dx)+Math.abs(ty-p.dy)>.06;
       if(changing)motion=true;else{p.dx=tx;p.dy=ty;p.vx=p.vy=0;}
     }
-    paint();if(motion)frame=requestAnimationFrame(draw);else previous=0;
+    paint();if(!reduce.matches)frame=requestAnimationFrame(draw);else previous=lastPaint=0;
   }
-  function queue(){if(!frame&&ready&&seen&&!document.hidden){previous=0;frame=requestAnimationFrame(draw)}}
+  function queue(){if(!frame&&ready&&!document.hidden){previous=0;lastPaint=0;frame=requestAnimationFrame(draw)}}
   function move(e){
-    if(reduce.matches||!seen||!ready)return;
+    if(reduce.matches||!ready)return;
     if(e.pointerType==='touch'&&e.type==='pointermove'&&pointer.id!==e.pointerId)return;
-    clearTimeout(touchTail);const r=hero.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;
+    clearTimeout(touchTail);const r=stage.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;
     pointer.active=true;pointer.kind=e.pointerType;
     if(e.type==='pointerdown')pointer.id=e.pointerId;queue()
   }
@@ -177,19 +195,22 @@
   function stop(){if(frame)cancelAnimationFrame(frame);frame=0;previous=0}
   function rest(){pointer.active=false;pointer.id=null;for(const p of flower)p.dx=p.dy=p.vx=p.vy=0;stop();if(ready)paint()}
   function layout(){
-    resizeRAF=0;const b=hero.getBoundingClientRect(),w=Math.max(1,Math.round(b.width)),h=Math.max(1,Math.round(b.height));
-    const d=Math.min(window.devicePixelRatio||1,2.5,Math.max(1,Math.sqrt(8200000/(w*h))));
+    resizeRAF=0;const b=stage.getBoundingClientRect(),w=Math.max(1,Math.round(b.width)),h=Math.max(1,Math.round(b.height));
+    const d=Math.min(window.devicePixelRatio||1,2,Math.max(1,Math.sqrt(5000000/(w*h))));
     if(W===w&&H===h&&Math.abs(D-d)<.01&&ready)return;
     W=w;H=h;D=d;portrait=W/H<.9;
     for (const can of [back,front]){can.width=Math.round(W*D);can.height=Math.round(H*D)}
-    bg.setTransform(D,0,0,D,0,0);sky();if(texture){build();paint();ready=true;stage.dataset.ready='true'}
+    bg.setTransform(D,0,0,D,0,0);sky();if(texture){build();paint();ready=true;stage.dataset.ready='true';queue()}
   }
   function changeSize(){if(!resizeRAF)resizeRAF=requestAnimationFrame(layout)}
-  hero.addEventListener('pointermove',move,{passive:true});hero.addEventListener('pointerdown',move,{passive:true});hero.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'||pointer.id!==null)leave()},{passive:true});hero.addEventListener('pointercancel',leave,{passive:true});hero.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'&&pointer.active){pointer.id=null;clearTimeout(touchTail);touchTail=setTimeout(leave,340)}},{passive:true});
-  window.addEventListener('blur',leave);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else rest()});
-  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{seen=entries[0].isIntersecting;if(!seen)rest();else queue()}).observe(hero);
-  if('ResizeObserver' in window)new ResizeObserver(changeSize).observe(hero);window.addEventListener('resize',changeSize,{passive:true});
-  if(reduce.addEventListener)reduce.addEventListener('change',rest);else if(reduce.addListener)reduce.addListener(rest);
+  window.addEventListener('pointermove',move,{passive:true});window.addEventListener('pointerdown',move,{passive:true});document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'||pointer.id!==null)leave()},{passive:true});window.addEventListener('pointercancel',leave,{passive:true});window.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'&&pointer.active){pointer.id=null;clearTimeout(touchTail);touchTail=setTimeout(leave,340)}},{passive:true});
+  window.addEventListener('blur',leave);document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else {rest();queue()}});
+  let scrollQueued=false;
+  function shade(){scrollQueued=false;const span=Math.max(260,Math.min(innerHeight,hero.offsetHeight)*.85);const t=clamp(scrollY/span,0,1);stage.style.setProperty('--reading',(t*t*(3-2*t)).toFixed(4));}
+  window.addEventListener('scroll',()=>{if(!scrollQueued){scrollQueued=true;requestAnimationFrame(shade)}},{passive:true});shade();
+  if('ResizeObserver' in window)new ResizeObserver(changeSize).observe(stage);window.addEventListener('resize',changeSize,{passive:true});
+  function changeMotion(){rest();breeze=0;queue();}
+  if(reduce.addEventListener)reduce.addEventListener('change',changeMotion);else if(reduce.addListener)reduce.addListener(changeMotion);
   // Poster stays visible until both canvases have successfully drawn. No-JS / image-blocked fallback is deliberate.
   const asset=new Image();asset.decoding='async';
   asset.onload=()=>{texture=asset;mips();layout()};asset.onerror=()=>{stage.dataset.ready='fallback'};

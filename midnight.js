@@ -7,28 +7,17 @@
       try {const u = new URL(raw); if (u.protocol === 'https:') link.href = u.href;} catch {}
     }
   }
-  const copy = document.getElementById('copy-handle');
-  const status = document.getElementById('copy-status');
-  const handle = cfg.telegram?.username || '@Trubik1';
-  if (copy && status && navigator.clipboard?.writeText) {
-    copy.hidden = false;
-    copy.addEventListener('click', async () => {
-      try {await navigator.clipboard.writeText(handle); status.textContent = 'Ник скопирован'; copy.textContent = 'Скопировано ✓';}
-      catch {status.textContent = 'Не удалось скопировать. Ник: ' + handle; copy.textContent = handle;}
-    });
-  }
   const shots = [...document.querySelectorAll('[data-shot]')].map(a => ({
     opener:a, src:a.getAttribute('href'), alt:a.querySelector('img')?.alt || '',
     title:a.closest('article, .feature')?.querySelector('h3')?.textContent || 'Снимок'
   }));
   const dialog = document.getElementById('viewer');
   if (!dialog || typeof dialog.showModal !== 'function' || !shots.length) return;
-  const img = document.getElementById('viewer-img'), title = document.getElementById('viewer-title'), count = document.getElementById('viewer-count');
+  const img = document.getElementById('viewer-img'), title = document.getElementById('viewer-title');
   let cur = 0, returnFocus;
   const render = (i) => {
     cur = (i + shots.length) % shots.length; const shot = shots[cur];
     img.src = shot.src; img.alt = shot.alt; title.textContent = shot.title;
-    count.textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(shots.length).padStart(2, '0');
   };
   shots.forEach((s,i) => s.opener.addEventListener('click', ev => {
     if (ev.metaKey || ev.ctrlKey || ev.altKey || ev.shiftKey) return;

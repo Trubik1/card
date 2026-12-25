@@ -9,10 +9,12 @@
 - `index.html`: текст, разделы, исходные ссылки, SEO и подписи снимков. Тексты и ссылки доступны без JavaScript.
 - `config.js`: адреса Telegram, канала и GitHub. Базовые ссылки продублированы в HTML.
 - `midnight.css`: оформление и адаптивные размеры, включая отдельную мобильную композицию и режим уменьшенного движения.
-- `midnight.js`: просмотр снимков с кнопками, свайпом и клавиатурой, возврат фокуса и копирование ника.
-- `assets/studies/`: реальные обезличенные снимки бизнес-концептов; `assets/midnight/fizlab.webp`: снимок запущенного проекта [FizLab](https://github.com/Trubik1/FizLab).
+- `midnight.js`: просмотр снимков с кнопками, свайпом и клавиатурой и возврат фокуса.
+- `assets/studies/`: реальные обезличенные снимки бизнес-концептов; `assets/nocturne/fizlab-kepler.webp`: фрагмент реального Canvas опыта «Законы Кеплера», `fizlab-kepler-context.webp` — развернутый снимок того же опыта из [FizLab](https://github.com/Trubik1/FizLab/tree/b75dbdbf7a6f7d474e47fdd75a3a71689f2af5ff).
 - `assets/midnight/`: подготовленные для сайта WebP фона и неофициальной иллюстрации персонажа Om Nom (Cut the Rope) и обложка превью. Исходные PNG сохранены в ветке `atelier/om-nom-source-plates`.
-- `assets/midnight/nexogram.png`: реальная иконка настольного клиента из [его ресурсов](https://github.com/Trubik1/nexogram/blob/3377cc27dba11176f18ecb26fbd3ec14a7b90cf7/desktop-overlay/Telegram/Resources/art/icon256.png).
+- `assets/nocturne/nexogram-android.webp`: новый для витрины значок, уменьшенный из [исходника Android-клиента](https://github.com/Trubik1/NexoGram_android/blob/main/TMessagesProj/src/main/res/drawable-nodpi/nexogram_icon_raw.png). `telegram.svg` — [официальная иконка Telegram](https://telegram.org/img/t_logo.svg) для контактной кнопки.
+- `nocturne.js`: постоянная сцена с тремя планами луговых растений; ветер, локальные пружины и статический режим при уменьшенном движении. Атлас и статические резервные изображения — в `assets/nocturne/`.
+- `headwind.js`: локальный отклик букв в заголовках на указатель, без подмены их доступных имён.
 - `assets/fonts/`: локальные Manrope, Lora и Fredoka по SIL OFL; лицензии приложены.
 
 Сохраняйте `CNAME`, файлы верификации поисковиков и `.nojekyll` при переносе или обновлении.
