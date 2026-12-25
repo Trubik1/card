@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#051a15" />
+  <meta name="theme-color" content="#081410" />
 
   <!-- Верификация в поисковиках (Google Search Console & Яндекс.Вебмастер) -->
   <meta name="google-site-verification" content="antIxG3BGL6lBA98Npgg4I5dQKvrIvLzlufwnbZ7sqk" />
@@ -24,7 +24,7 @@
   <meta property="og:url" content="https://trubik.is-a.dev/" />
   <meta property="og:site_name" content="Trubik (Trubik1)" />
   <meta property="og:locale" content="ru_RU" />
-  <meta property="og:image" content="https://trubik.is-a.dev/assets/midnight/social.jpg" />
+  <meta property="og:image" content="https://trubik.is-a.dev/assets/nocturne/social.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Trubik: ночной луг и Ам Ням в очках за ноутбуком" />
@@ -33,7 +33,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Trubik (Trubik1) — Официальный сайт & Портфолио" />
   <meta name="twitter:description" content="Сайты, Telegram-приложения и эксперименты с кодом. Снимки работ и публичные проекты Trubik." />
-  <meta name="twitter:image" content="https://trubik.is-a.dev/assets/midnight/social.jpg" />
+  <meta name="twitter:image" content="https://trubik.is-a.dev/assets/nocturne/social.jpg" />
 
   <!-- Семантическая микроразметка Schema.org (JSON-LD) для Google и Яндекс Графа Знаний -->
   <script type="application/ld+json">
@@ -96,7 +96,7 @@
   <link rel="shortcut icon" href="/favicon.ico" />
 
 <link rel="preload" href="assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="midnight.css?v=studio-2">
+<link rel="stylesheet" href="midnight.css?v=nocturne-1">
 </head>
 
 <body>
@@ -109,7 +109,10 @@
 <symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6m0 6 7-7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
 <div class="cover" id="profile">
-  <picture class="scenery" aria-hidden="true"><source media="(max-width:640px) and (orientation:portrait)" srcset="assets/midnight/meadow-portrait.webp"><img src="assets/midnight/meadow-1672.webp" srcset="assets/midnight/meadow-900.webp 900w, assets/midnight/meadow-1672.webp 1672w" sizes="100vw" width="1672" height="941" alt="" fetchpriority="high"></picture>
+  <div class="night-world" id="night-world" aria-hidden="true">
+    <picture class="meadow-still"><source media="(max-width:640px) and (orientation:portrait)" srcset="assets/nocturne/meadow-mobile.webp"><img src="assets/nocturne/meadow-wide.webp" alt="" fetchpriority="high" width="1920" height="1080"></picture>
+    <canvas id="night-landscape"></canvas><canvas id="night-flowers"></canvas>
+  </div>
   <div class="night-veil" aria-hidden="true"></div>
   <header class="mast frame">
     <a class="wordlogo" href="#profile" aria-label="Trubik, на главную"><svg aria-hidden="true"><use href="#petals"/></svg><span>trubik</span></a>
@@ -123,7 +126,7 @@
   </div>
   <picture class="character"><source srcset="assets/midnight/om-nom-384.webp 384w, assets/midnight/om-nom-768.webp 768w" sizes="(max-width:640px) 174px, (max-width:1000px) 165px, 240px"><img src="assets/midnight/om-nom-384.webp" width="384" height="384" alt="Ам Ням в чёрных очках за ноутбуком с надписью Trubik" fetchpriority="high"></picture>
   <a class="to-work" href="#sites"><span class="scroll-disc"><svg aria-hidden="true"><use href="#arrow-down"/></svg></span><span>К работам</span></a>
-  <div class="fireflies" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <p class="field-cue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8h10c2.6 0 3.1-3.4.5-3.4M2 12h15c3.2 0 3.7-4.1.7-4.1M4 16h7c2.3 0 2.8 3 .5 3"/></svg><span class="for-mouse">Проведи по цветам</span><span class="for-touch">Коснись цветов</span></p>
 </div>
 <main id="content">
   <section class="gallery section frame" id="sites" aria-labelledby="gallery-title">
@@ -181,4 +184,5 @@
 </footer>
 <dialog id="viewer" aria-labelledby="viewer-title"><div class="viewer-shell"><header><span id="viewer-count">01 / 03</span><button type="button" id="viewer-close" aria-label="Закрыть просмотр" autofocus>✕</button></header><figure><img id="viewer-img" alt=""><figcaption><div><p class="category">Снимок проекта</p><h2 id="viewer-title"></h2></div><div class="viewer-nav"><button type="button" id="viewer-prev" aria-label="Предыдущий снимок">←</button><button type="button" id="viewer-next" aria-label="Следующий снимок">→</button></div></figcaption></figure></div></dialog>
 <script src="config.js" defer></script><script src="midnight.js?v=studio-1" defer></script>
+<script defer src="nocturne.js?v=field-1"></script>
 </body></html>
