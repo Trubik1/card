@@ -64,7 +64,7 @@
     const greens=['#284335','#1d3a2c','#324837','#3c5440','#182e23','#213b2c','#3e5945','#2c4432','#13281d'];
     for(let k=0;k<rows;k++){
       const batch=batches[k];for(const [x,y,z] of batch){
-        const h=1.6+(3+r()*21)*z*z*Math.min(1.35,H/780),dx=(r()-.48)*h*1.45,w=.35+z*z*2.15*r();
+        const h=1.2+(2+r()*10)*z*z*Math.min(1.35,H/780),dx=(r()-.48)*h*1.45,w=.35+z*z*2.15*r();
         bg.fillStyle=greens[Math.floor(r()*greens.length)];bg.beginPath();bg.moveTo(x,y);bg.quadraticCurveTo(x+dx*.3-w,y-h*.45,x+dx,y-h);bg.quadraticCurveTo(x+dx*.29+w*.8,y-h*.45,x+w,y);bg.fill();
       }
     }
@@ -84,90 +84,109 @@
     }
   }
 
-  // Every bloom is a separate plant in the live pass. The base plate contains only
-  // the sky, soil, grass and distant topography, never a photograph of flowers.
+  // A continuously unfolding world, sampled in metres (camera-space units).
+  // Instead of zooming the entire picture, the moving eye changes each plant's
+  // own reciprocal depth. Distant roots barely move; close ones pass beneath us.
+  // A nested, smoothly faded sampling lattice prevents far-distance aliasing.
+  const ROW=.142,COL=.082,FAR=34,NEAR=.72;
+  let camera=0,worldCache=new Map(),crestPlants=[],cycle=0,terrain=[];
+  const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+  function hash(i,j,k){
+    let n=Math.imul(i,1597334677)^Math.imul(j,3812015801)^Math.imul(k,1993909199);
+    n=Math.imul(n^(n>>>16),2246822519);n=Math.imul(n^(n>>>13),3266489917);
+    return ((n^(n>>>16))>>>0)/4294967296;
+  }
+  function levelOf(required){const pow=clamp(Math.log2(Math.max(1,required)),0,8);const low=1<<Math.floor(pow);return [low,smooth(pow-Math.floor(pow))]}
+  function lodAlpha(i,level){return i%(level[0]*2)===0?1:1-level[1]}
+  function species(i,j){
+    const patch=.50+.30*Math.sin(i*.028+j*.145)+.18*Math.sin(j*.39-i*.063);
+    const choice=hash(i,j,4);
+    if(choice<.065)return 5;
+    if(choice<.32)return patch>.65?3:patch<.24?2:0;
+    if(choice<.68)return patch>.54?0:2;
+    return Math.floor(hash(i,j,5)*5);
+  }
+  function plantSprite(p,tint){
+    const needed=p.size*D*.86;
+    const level=needed<=32?0:needed<=80?1:needed<=176?2:3;
+    if(p.spriteLevel===level&&p.spriteTint===tint)return;
+    const s=sheets[level];p.sheet=s.variants[tint];p.cell=s.side;p.spriteLevel=level;p.spriteTint=tint;
+  }
+  function groundAt(x,z){
+    const u=(x+256)*.25,i=Math.floor(u),t=u-i;
+    if(i<0||i+1>=terrain.length)return landAt(x,z);
+    return horizon()+(H-horizon()+H*.15)*z+(terrain[i]*(1-t)+terrain[i+1]*t)*(1-z);
+  }
   function build(){
-    flower=[];
-    const r=rand(160739),hs=clamp(H/850,.68,1.35);
-    // Distances are specified in screen space so visible flower heads stay apart,
-    // even where the hillside turns sharply or two depth strata meet on a phone.
-    const grid=new Map(),unit=48;
-    function admit(x,y,radius){
-      const gx=Math.floor(x/unit),gy=Math.floor(y/unit);
-      for(let xx=gx-2;xx<=gx+2;xx++)for(let yy=gy-2;yy<=gy+2;yy++){
-        const arr=grid.get(xx+','+yy);if(!arr)continue;
-        for(const b of arr){const dx=x-b.x,dy=y-b.y,limit=radius+b.r;if(dx*dx+dy*dy<limit*limit)return false;}
-      }
-      const key=gx+','+gy;if(!grid.has(key))grid.set(key,[]);
-      grid.get(key).push({x,y,r:radius});return true;
-    }
-    function add(x,y,z,size,type,tint,bend,space,group){
-      const f={x,y,z,size,type,layer:tint,bend,flip:r()<.5?-1:1,
-               phase:r()*TAU,dx:0,dy:0,vx:0,vy:0,group};
-      f.headY=y-size*.79*Math.cos(bend);f.headX=x+size*.79*Math.sin(bend);
-      if(f.headX< -size*.52||f.headX>W+size*.52||f.headY>H+size*.32)return;
-      if(space&&!admit(f.headX,f.headY,space))return;
-      const s=sheets.find(q=>q.side>=size*D*.86)||sheets[sheets.length-1];
-      f.sheet=s.variants[tint];f.cell=s.side;flower.push(f);
-    }
-    // Related species form drifts, with other species scattered within each drift.
-    function variety(x,z){
-      const patch=.49+.25*Math.sin(x/W*8.7-z*14.5)+.18*Math.sin(x/W*20+z*13.7)+.11*Math.cos(x/W*3.3+z*30);
-      const u=r();if(u<.35)return patch>.7?3:patch<.32?2:0;
-      if(u<.64)return patch>.55?0:2;
-      return [0,1,2,3,4][Math.floor(r()*5)];
-    }
-    const sz=v=>v*hs;
-    // Place the sparse near-field first; changing the horizon density cannot
-    // accidentally eliminate the hero specimens or stack heads in front of them.
-    const nearRows=10;
-    for(let row=nearRows-1;row>=0;row--){
-      const stride=.55/nearRows;
-      const z0=.50+(row+.5)*stride;
-      const pitch=sz(34+75*Math.pow(z0,1.7));
-      const across=Math.ceil((W+pitch)/pitch),shift=r();
-      for(let col=-1;col<across;col++){
-        const x=(col+.5+(r()-.5)*.92+shift)*pitch;
-        const z=clamp(z0+(r()-.5)*stride*1.12,.48,1.065);
-        const y=landAt(x,z),type=r()<.11?5:variety(x,z);
-        const size=sz((26+76*z*z)*(.78+.43*r()))*(type===4?1.15:1);
-        const bend=(r()-.49)*.44;
-        // Round heads need more breathing room than narrow grasses or spikes.
-        const gap=size*(type<4?.35:type===4?.235:.26);
-        add(x,y,z,size,type,z<.67?2:1,bend,gap,'near');
-      }
-    }
-    // Far meadow: thousands of individually rooted, moving blossoms. The ridge
-    // gets its own sparse silhouettes; the heavy thicket of foreground is gone.
-    const crestRows=5;
-    for(let k=0;k<crestRows;k++){
-      const pitch=sz(9.8+k*.7);const n=Math.ceil(W/pitch)+2,shift=r();
+    flower=[];worldCache=new Map();crestPlants=[];terrain=Array.from({length:Math.ceil((W+512)/4)+1},(_,i)=>landAt(i*4-256,0)-horizon());
+    const r=rand(81937),hs=clamp(H/850,.47,1.35);
+    // A few near-infinite flowers continue above the silhouette of the hill.
+    // They're living wind-reactive sprites, not baked into the terrain.
+    for(let k=0;k<5;k++){
+      const pitch=hs*(10.1+k*.7),n=Math.ceil(W/pitch)+2,shift=r();
       for(let j=-1;j<n;j++){
-        const x=(j+.2+r()*.85+shift)*pitch,tx=x/W;
+        const x=(j+.2+r()*.85+shift)*pitch,tx=x/W,z=.004+k*.0016;
         const crest=horizon()-ridge(x)+H*(-.026+Math.sin(tx*5.5)*.013+Math.cos(tx*14)*.007);
-        const first=landAt(x,.003),kz=(k+.35+r()*.50)/crestRows;
-        const y=crest+(first-crest)*kz+sz(4+r()*2),size=sz(7.8+r()*4.2+k*.7);
-        add(x,y,.003+k*.001,size,variety(x,.003),3,(r()-.5)*.42,0,'distant');
+        const first=landAt(x,.026),kz=(k+.35+r()*.50)/5;
+        const y=crest+(first-crest)*kz+hs*(4+r()*2),size=hs*(7+r()*3.9+k*.8);
+        const p={x,y,z,size,type:species(k,j),bend:(r()-.5)*.43,flip:r()<.5?-1:1,phase:r()*TAU,dx:0,dy:0,vx:0,vy:0,group:'distant',alpha:1,id:'crest:'+k+':'+j};
+        p.headY=y-size*.79*Math.cos(p.bend);p.headX=x+size*.79*Math.sin(p.bend);plantSprite(p,3);crestPlants.push(p);
       }
     }
-    // Continuous near-to-far perspective. There is no stationary "far texture":
-    // use jittered strata and a wind phase for every object, including the ridge.
-    const rows=33;
-    for(let row=0;row<rows;row++){
-      const a=row/rows,b=(row+1)/rows;
-      const za=.003+.54*Math.pow(a,1.38),zb=.003+.54*Math.pow(b,1.38);
-      const u=(za+zb)*.5, pitch=sz(9.7+45*Math.pow(u,1.10));
-      const count=Math.ceil(W/pitch)+3,phase=r();
-      for(let col=-1;col<count;col++){
-        const z=clamp(za+(zb-za)*(.05+.9*r()),.002,.545);
-        const x=(col+phase+(r()-.5)*.91)*pitch;
-        const size=sz((11.5+61*Math.pow(z,1.30))*(.80+.48*r()));
-        const type=variety(x,z);
-        add(x,landAt(x,z)+(r()-.5)*sz(3),z,size,type,z<.065?3:z<.25?2:1,
-          (r()-.5)*.56,z>.33?size*(type<4?.23:.14):0,z<.24?'distant':'middle');
+    crestPlants.sort((a,b)=>a.y-b.y);projectFlight();
+  }
+  function projectFlight(){
+    cycle++;const hs=clamp(H/850,.47,1.35),focal=H*.91;
+    const left=Math.ceil((camera+NEAR-.045)/ROW),right=Math.floor((camera+FAR+.045)/ROW);
+    const result=crestPlants.slice();
+    const sway=Math.sin(camera*.31)*.055;
+    const minColumn=portrait?9.1:11.1,minRow=portrait?6.2:6.8;
+    for(let i=right;i>=left;i--){
+      const nominal=i*ROW-camera;
+      if(nominal<NEAR-.044||nominal>FAR+.044)continue;
+      const baseDepth=Math.max(NEAR,nominal);
+      const rowLevel=levelOf(minRow*baseDepth*baseDepth/((H-horizon()+H*.15)*ROW));
+      if(i%rowLevel[0])continue;
+      const rowAlpha=lodAlpha(i,rowLevel);
+      if(rowAlpha<.035)continue;
+      const colLevel=levelOf(minColumn*baseDepth/(focal*COL)),stride=colLevel[0];
+      const spread=(W*.5+125)*(baseDepth+.05)/focal;
+      const low=Math.floor((sway-spread)/COL/stride)*stride,high=Math.ceil((sway+spread)/COL/stride)*stride;
+      let row=worldCache.get(i);
+      if(!row){row=new Map();worldCache.set(i,row)}
+      for(let j=low;j<=high;j+=stride){
+        const alpha=rowAlpha*lodAlpha(j,colLevel)*smooth((FAR-baseDepth)/5.4);
+        if(alpha<.035)continue;
+        let p=row.get(j);
+        if(!p){
+          const type=species(i,j),u=hash(i,j,1),v=hash(i,j,2);
+          p={worldX:(j+(u-.5)*.49)*COL,worldZ:i*ROW+(v-.5)*ROW*.48,
+            type,scale:.82+hash(i,j,3)*.34,bend:(hash(i,j,6)-.5)*.47,
+            flip:hash(i,j,7)<.5?-1:1,phase:hash(i,j,8)*TAU,dx:0,dy:0,vx:0,vy:0,id:i+':'+j};
+          row.set(j,p);
+        }
+        const distance=p.worldZ-camera;
+        if(distance<NEAR||distance>FAR)continue;
+        const z=1/distance,x=W*.5+(p.worldX-sway)*focal*z,y=groundAt(x,z);
+        // Physical relative scale is linear in reciprocal distance, with a tiny
+        // readability floor at the vanishing point and a broad natural mix.
+        const size=hs*(5.2+91*z)*p.scale*(p.type===4?1.12:1);
+        p.x=x;p.y=y;p.z=z;p.size=size;p.alpha=alpha*smooth((distance-NEAR)/.16);
+        p.headY=y-size*.79*Math.cos(p.bend);p.headX=x+size*.79*Math.sin(p.bend);
+        if(p.headX< -size*.55||p.headX>W+size*.55||p.headY>H+size*.25)continue;
+        p.group=z<.24?'distant':z<.52?'middle':'near';
+        p.stamp=cycle;plantSprite(p,z<.055?3:z<.23?2:1);
+        result.push(p);
       }
     }
-    flower.sort((a,b)=>a.y-b.y);
+    // Each visible stem belongs to a world tile, reused until it moves out of sight.
+    // The cache is bounded during an arbitrarily long visit.
+    if(cycle%45===0)for(const [i,row] of worldCache){
+      if(i<left-4||i>right+6){worldCache.delete(i);continue}
+      for(const [j,p] of row)if((p.stamp||0)<cycle-120)row.delete(j);
+      if(!row.size)worldCache.delete(i)
+    }
+    flower=result;
   }
 
   let meteor=null,nextMeteor=0;
@@ -200,21 +219,35 @@
     canvasCtx.fillStyle='rgba(246,242,215,.93)';canvasCtx.beginPath();canvasCtx.arc(headX,headY,portrait?1.05:1.28,0,TAU);canvasCtx.fill();canvasCtx.restore();
   }
 
-  let breeze=0,lastPaint=0;
-  function renderPlant(canvasCtx,p,wind){
+  let breeze=0,lastPaint=0,farPaint=0,farCanvas=null,farCtx=null;
+  function renderPlant(canvasCtx,p,wind,scale=D){
       const size=p.size,angle=p.bend+wind+Math.atan2(p.dx,size*.80)*.97,co=Math.cos(angle),si=Math.sin(angle);
       const sx=p.flip*size/p.cell,sy=clamp(1-p.dy/(size*.85),.56,1.28)*size/p.cell,ox=p.x+p.dx*.24,oy=p.y+p.dy*.15;
-      canvasCtx.setTransform(D*co*sx,D*si*sx,-D*si*sy,D*co*sy,D*ox,D*oy);
+      canvasCtx.globalAlpha=p.alpha ?? 1;canvasCtx.setTransform(scale*co*sx,scale*si*sx,-scale*si*sy,scale*co*sy,scale*ox,scale*oy);
       canvasCtx.drawImage(p.sheet,(p.type%3)*p.cell,Math.floor(p.type/3)*p.cell,p.cell,p.cell,-p.cell*.5,-p.cell*.983,p.cell,p.cell);
   }
+  function windFor(p){
+    const local=p.x/W;
+    return reduce.matches?0:((.049*Math.sin(breeze*1.26-local*7.2+p.z*.8)+.029*Math.sin(breeze*.74+local*10.1-p.z*3)+.018*Math.sin(breeze*1.7+p.phase))*(.95+p.z*.20));
+  }
   function paint(t=0,canvasCtx=ctx){
-    canvasCtx.setTransform(1,0,0,1,0,0);canvasCtx.clearRect(0,0,front.width,front.height);canvasCtx.imageSmoothingEnabled=true;canvasCtx.imageSmoothingQuality='medium';paintMeteor(canvasCtx,t);
-    for(const p of flower){
-      // Long travelling gusts cross the field; neighbours share a wave but not the same phase.
-      const local=p.x/W, breath=reduce.matches?0:((.049*Math.sin(breeze*1.26-local*7.2+p.z*.8)+.029*Math.sin(breeze*.74+local*10.1-p.z*3)+.018*Math.sin(breeze*1.7+p.phase))*(.95+p.z*.20));
-      renderPlant(canvasCtx,p,breath);
+    canvasCtx.globalAlpha=1;canvasCtx.setTransform(1,0,0,1,0,0);canvasCtx.clearRect(0,0,front.width,front.height);canvasCtx.imageSmoothingEnabled=true;canvasCtx.imageSmoothingQuality='medium';
+    // The far slope should move more slowly than the foreground. Cache it briefly
+    // as a separate transparent render pass, never as static photographic scenery.
+    // This also keeps the close flight responsive on battery-powered phones.
+    const nearPointer=pointer.active&&pointer.y<horizon()+H*.23;
+    const fd=Math.min(D,1.4),fw=Math.round(W*fd),fh=Math.round(H*fd);
+    if(!farCanvas){farCanvas=make(fw,fh);farCanvas.id='night-distant';stage.insertBefore(farCanvas,front);farCtx=farCanvas.getContext('2d',{alpha:true});farPaint=0}
+    if(farCanvas.width!==fw||farCanvas.height!==fh){farCanvas.width=fw;farCanvas.height=fh;farPaint=0}
+    if(!t||!farPaint||t-farPaint>(nearPointer?55:138)){
+      farCtx.globalAlpha=1;farCtx.setTransform(1,0,0,1,0,0);farCtx.clearRect(0,0,farCanvas.width,farCanvas.height);
+      farCtx.imageSmoothingEnabled=true;farCtx.imageSmoothingQuality='medium';
+      for(const p of flower)if(p.group==='distant')renderPlant(farCtx,p,windFor(p),fd);
+      farPaint=t||0;
     }
-    canvasCtx.setTransform(1,0,0,1,0,0);
+    paintMeteor(canvasCtx,t);
+    for(const p of flower)if(p.group!=='distant')renderPlant(canvasCtx,p,windFor(p));
+    canvasCtx.globalAlpha=1;canvasCtx.setTransform(1,0,0,1,0,0);
   }
   function draw(t){
     frame=0;if(!ready||document.hidden)return;
@@ -225,10 +258,10 @@
       for(const p of flower)p.dx=p.dy=p.vx=p.vy=0;
       paint();return;
     }
-    const step=pointer.active&&pointer.kind!=='touch'?24:(portrait?48:39);
+    const step=pointer.active&&pointer.kind!=='touch'?24:(portrait?42:34);
     if(!reduce.matches && lastPaint && t-lastPaint<step-1){frame=requestAnimationFrame(draw);return;}
-    lastPaint=t; const dt=previous?clamp((t-previous)/1000,.002,.055):1/30;previous=t;
-    if(!reduce.matches)breeze+=dt;let motion=false;
+    lastPaint=t; const elapsed=previous?clamp((t-previous)/1000,.002,.15):1/30,dt=Math.min(elapsed,.055);previous=t;
+    if(!reduce.matches){breeze+=elapsed;camera+=elapsed*(.107+.013*Math.sin(breeze*.21));projectFlight()}let motion=false;
     const radius=clamp(W*(portrait?.24:.128),84,199);
     for(const p of flower){
       if(!pointer.active && !p.dx && !p.dy && !p.vx && !p.vy)continue;
@@ -250,7 +283,7 @@
     }
     paint(t);if(!reduce.matches)frame=requestAnimationFrame(draw);else previous=lastPaint=0;
   }
-  function queue(){if(!frame&&ready&&!document.hidden){previous=0;lastPaint=0;frame=requestAnimationFrame(draw)}}
+  function queue(){if(!frame&&ready&&!document.hidden&&!reduce.matches){previous=0;lastPaint=0;frame=requestAnimationFrame(draw)}}
   function move(e){
     if(reduce.matches||!ready)return;
     if(e.pointerType==='touch'&&e.type==='pointermove'&&pointer.id!==e.pointerId)return;

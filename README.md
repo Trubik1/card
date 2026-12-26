@@ -6,14 +6,14 @@
 Откройте `index.html` или запустите в корне `python -m http.server 8000`. Сборка не требуется. Публикация: GitHub Pages, домен `trubik.is-a.dev`.
 
 ## Редактирование
-- `index.html`: текст, разделы, исходные ссылки, SEO и подписи снимков. Тексты и ссылки доступны без JavaScript.
+- `index.html`: текст, разделы, Telegram-ссылки Two-US и Secret Santa, открытые репозитории, SEO и подписи снимков. Тексты и ссылки доступны без JavaScript.
 - `config.js`: адреса Telegram, канала и GitHub. Базовые ссылки продублированы в HTML.
 - `midnight.css`: оформление и адаптивные размеры, включая отдельную мобильную композицию и режим уменьшенного движения.
 - `midnight.js`: просмотр снимков с кнопками, свайпом и клавиатурой и возврат фокуса.
 - `assets/studies/`: реальные обезличенные снимки бизнес-концептов; `assets/nocturne/fizlab-pendulum.webp`: полный вид реального опыта «Колебания нитяного (математического) маятника» из [FizLab](https://github.com/Trubik1/FizLab/tree/b75dbdbf7a6f7d474e47fdd75a3a71689f2af5ff).
 - `assets/midnight/`: подготовленные для сайта WebP фона и неофициальной иллюстрации персонажа Om Nom (Cut the Rope) и обложка превью. Исходные PNG сохранены в ветке `atelier/om-nom-source-plates`.
-- `assets/nocturne/nexogram-android.webp`: новый для витрины значок, уменьшенный из [исходника Android-клиента](https://github.com/Trubik1/NexoGram_android/blob/main/TMessagesProj/src/main/res/drawable-nodpi/nexogram_icon_raw.png). `telegram.svg` — [официальная иконка Telegram](https://telegram.org/img/t_logo.svg) для контактной кнопки. `two-us-logo.webp` — уменьшенный [логотип приложения Two-US](https://github.com/Trubik1/Two-US/blob/e188453c7517ebc18447c3c520cd80ed2d24d675/public/logo.png), используемый в [публичном приложении TgCloud](https://app9127420400.tgcloud.ai/logo.png) (идентичный исходнику по SHA-256).
-- `nocturne.js`: постоянная сцена с независимыми растениями от гребня до камеры. Для крупных цветов сохраняется минимальное расстояние между головками. Ветер и отклонение от указателя работают на всех планах; по небу изредка проходит один метеор. Обе анимации отключаются при уменьшенном движении и приостанавливаются в скрытой вкладке. Атлас и статические резервные изображения — в `assets/nocturne/`.
+- `assets/nocturne/nexogram-android.webp`: новый для витрины значок, уменьшенный из [исходника Android-клиента](https://github.com/Trubik1/NexoGram_android/blob/main/TMessagesProj/src/main/res/drawable-nodpi/nexogram_icon_raw.png). `telegram.svg` — [официальная иконка Telegram](https://telegram.org/img/t_logo.svg) для контактной кнопки. `two-us-logo.webp` — уменьшенный логотип приложения [Two-US](https://t.me/two_us_bot), используемый в [публичном приложении TgCloud](https://app9127420400.tgcloud.ai/logo.png) (идентичный исходнику по SHA-256).
+- `nocturne.js`: постоянная сцена с независимыми растениями от гребня до камеры. Камера плавно летит над процедурным лугом; каждый цветок меняет размер и положение по перспективе, дальняя детализация плавно адаптируется, близкие растения распределены в шахматной схеме с небольшим естественным смещением. Ветер и отклонение от указателя работают на всех планах; по небу изредка проходит один метеор. Обе анимации отключаются при уменьшенном движении и приостанавливаются в скрытой вкладке. Атлас и статические резервные изображения — в `assets/nocturne/`.
 - `headwind.js`: локальный отклик букв в заголовках на указатель, без подмены их доступных имён.
 - `assets/fonts/`: локальные Manrope, Lora и Fredoka по SIL OFL; лицензии приложены.
 
