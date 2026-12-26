@@ -84,11 +84,29 @@
       }
     }
   `;
+  function warmPoppy(g,x,y,side){
+    const img=g.getImageData(x,y,side,side),a=img.data;
+    for(let i=0;i<a.length;i+=4){
+      if(a[i+3]<8)continue;
+      const r=a[i],gr=a[i+1],b=a[i+2],mx=Math.max(r,gr,b);
+      // Leave the golden stamens and green stem alone; affect only the nearly
+      // neutral, light petals. A muted salmon rose reads naturally in moonlight.
+      const neutral=Math.max(0,Math.min(1,(b/Math.max(mx,1)-.43)/.40));
+      const green=Math.max(0,Math.min(1,(gr-r+8)/40));
+      const strength=neutral*(1-green)*Math.max(0,Math.min(1,(mx-55)/75))*.93;
+      a[i]=Math.round(r+(Math.min(255,r*.99+15)-r)*strength);
+      a[i+1]=Math.round(gr+(gr*.53+14-gr)*strength);
+      a[i+2]=Math.round(b+(b*.58+17-b)*strength);
+    }
+    g.putImageData(img,x,y);
+  }
+  window.paintMeadowWarmPoppy=warmPoppy;
   function atlas(texture,cell){
     const c=document.createElement('canvas');c.width=cell*4;c.height=cell*2;
     const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     const s=texture.naturalWidth/3;
     for(let i=0;i<6;i++)g.drawImage(texture,(i%3)*s,Math.floor(i/3)*s,s,s,(i%4)*cell,Math.floor(i/4)*cell,cell,cell);
+    g.drawImage(texture,s,0,s,s,cell*3,cell,cell,cell);warmPoppy(g,cell*3,cell,cell);
     g.save();g.translate(cell*2.5,cell*1.985);
     const blades=[[-.31,.65,-.19,.30],[-.22,.88,-.12,.43],[-.10,.66,-.13,.31],[.02,.96,-.02,.45],[.18,.80,.10,.35],[.30,.57,.15,.31],[.05,.59,.11,.24],[-.35,.43,-.17,.21]];
     for(let i=0;i<blades.length;i++){

@@ -66,20 +66,26 @@
   function mips(){
     sheets=[];
     for (const side of [32,80,176,Math.min(512,Math.round(texture.naturalWidth/3))]){
-      const variants=[];
-      for (const tint of [0,.19,.32,.39,.51]){
-        const c=make(side*3,side*2),p=c.getContext('2d');p.imageSmoothingEnabled=true;p.imageSmoothingQuality='high';
-        // Two small rooted tufts are part of each botanical cutting; their base
-        // is the same as the stem rather than a second sliding ground layer.
-        const grass=rootTuft();
-        for(let i=0;i<6;i++)if(i!==5){
-          const x=(i%3)*side,y=Math.floor(i/3)*side,r=side*.29;
+      // The same species slots are shared by both renderers. Slot 7 is the
+      // warm poppy palette variant; the flower silhouettes and roots are unchanged.
+      const base=make(side*4,side*2),p=base.getContext('2d');
+      p.imageSmoothingEnabled=true;p.imageSmoothingQuality='high';
+      const grass=rootTuft(),source=texture.naturalWidth/3;
+      for(const i of [0,1,2,3,4,5,7]){
+        const x=(i%4)*side,y=Math.floor(i/4)*side,r=side*.29;
+        if(i!==5){
           p.globalAlpha=.87;p.drawImage(grass,x+side*.5-r*.8,y+side*.99-r,r,r);
           p.globalAlpha=.66;p.drawImage(grass,x+side*.5-r*.2,y+side*.986-r*.74,r*.74,r*.74);
           p.globalAlpha=1;
         }
-        p.drawImage(texture,0,0,c.width,c.height);
-        if(tint){p.globalCompositeOperation='source-atop';p.fillStyle=rgba('9,31,27',tint);p.fillRect(0,0,c.width,c.height)}variants.push(c);
+        const k=i===7?1:i;
+        p.drawImage(texture,(k%3)*source,Math.floor(k/3)*source,source,source,x,y,side,side);
+        if(i===7&&typeof window.paintMeadowWarmPoppy==='function')window.paintMeadowWarmPoppy(p,x,y,side);
+      }
+      const variants=[];
+      for (const tint of [0,.19,.32,.39,.51]){
+        const c=make(side*4,side*2),g=c.getContext('2d');g.drawImage(base,0,0);
+        if(tint){g.globalCompositeOperation='source-atop';g.fillStyle=rgba('9,31,27',tint);g.fillRect(0,0,c.width,c.height)}variants.push(c);
       }sheets.push({side,variants});
     }
   }
@@ -98,13 +104,46 @@
   }
   function levelOf(required){const pow=clamp(Math.log2(Math.max(1,required)),0,8);const low=1<<Math.floor(pow);return [low,smooth(pow-Math.floor(pow))]}
   function lodAlpha(i,level){return i%(level[0]*2)===0?1:1-level[1]}
-  function species(i,j){
-    const patch=.50+.30*Math.sin(i*.028+j*.145)+.18*Math.sin(j*.39-i*.063);
-    const choice=hash(i,j,4);
-    if(choice<.065)return 5;
-    if(choice<.32)return patch>.65?3:patch<.24?2:0;
-    if(choice<.68)return patch>.54?0:2;
-    return Math.floor(hash(i,j,5)*5);
+  function weightedSpecies(u){
+    if(u<.22)return 0;       // daisies
+    if(u<.32)return 1;       // white poppies
+    if(u<.54)return 2;       // cornflowers
+    if(u<.70)return 3;       // lilac meadow flowers
+    if(u<.82)return 4;       // flowering spikes
+    if(u<.93)return 7;       // muted warm poppies
+    return 5;                // grasses
+  }
+  function patch(i,j){
+    // Irregular botanical patches in world space: seeds are jittered inside
+    // differently sized cells. A patch stays put as the camera moves across it.
+    const x=j*COL/.74,z=i*ROW/.91,ix=Math.floor(x),iz=Math.floor(z);
+    let best=Infinity,ax=ix,az=iz;
+    for(let y=iz-1;y<=iz+1;y++)for(let k=ix-1;k<=ix+1;k++){
+      const dx=x-(k+.18+hash(k,y,31)*.64),dz=z-(y+.17+hash(k,y,32)*.66);
+      const d=dx*dx+dz*dz;
+      if(d<best){best=d;ax=k;az=y}
+    }
+    return {type:weightedSpecies(hash(ax,az,33)),density:hash(ax,az,34)}
+  }
+  function species(i,j,crest=false){
+    const p=patch(i,j),u=hash(i,j,4);
+    // Pockets of open meadow are spatially coherent, rather than equally spaced
+    // holes. The crest retains enough small flowers to reach the horizon.
+    const full=p.density>.78,open=p.density<.22;
+    const cover=crest?.86:open?.49:full?.88:.72;
+    if(hash(i,j,15)>cover)return -1;
+    // Flowers of the same species drift together, while other species grow
+    // through the edges. Grasses are more common in the less crowded pockets.
+    if(u<(open?.26:.10))return 5;
+    return u<.70?p.type:weightedSpecies(hash(i,j,5));
+  }
+  function specimenScale(i,j,type){
+    const r=hash(i,j,3);
+    if(type===5)return .67+.28*r;
+    if(type===4)return .83+.36*r;
+    if(type===2)return .72+.31*r;
+    if(type===7||type===1)return .78+.38*r;
+    return .78+.38*r;
   }
   function plantSprite(p,tint){
     const needed=p.size*D*.86;
@@ -129,8 +168,9 @@
         const crest=horizon()-ridge(x)+H*(-.026+Math.sin(tx*5.5)*.013+Math.cos(tx*14)*.007);
         const first=landAt(x,.026),kz=(k+.35+r()*.50)/5;
         const y=crest+(first-crest)*kz+hs*(4+r()*2),size=hs*(7+r()*3.9+k*.8);
-        const p={x,y,z,size,type:species(k,j),bend:(r()-.5)*.43,flip:r()<.5?-1:1,phase:r()*TAU,dx:0,dy:0,vx:0,vy:0,group:'distant',alpha:1,id:'crest:'+k+':'+j,cacheKey:'c:'+k};
-        p.headY=y-size*.79*Math.cos(p.bend);p.headX=x+size*.79*Math.sin(p.bend);plantSprite(p,3);crestPlants.push(p);
+        const type=species(k,j,true);if(type<0)continue;
+        const p={x,y,z,size:size*(type===5?.83:1),type,bend:(r()-.5)*.43,flip:r()<.5?-1:1,phase:r()*TAU,dx:0,dy:0,vx:0,vy:0,group:'distant',alpha:1,id:'crest:'+k+':'+j,cacheKey:'c:'+k};
+        p.headY=y-p.size*.79*Math.cos(p.bend);p.headX=x+p.size*.79*Math.sin(p.bend);plantSprite(p,3);crestPlants.push(p);
       }
     }
     crestPlants.sort((a,b)=>a.y-b.y);projectFlight();
@@ -160,11 +200,13 @@
         let p=row.get(j);
         if(!p){
           const type=species(i,j),u=hash(i,j,1),v=hash(i,j,2);
+          if(type<0){row.set(j,{omit:true,stamp:cycle});continue}
           p={worldX:(j+(u-.5)*.49)*COL,worldZ:i*ROW+(v-.5)*ROW*.48,
-            type,scale:.82+hash(i,j,3)*.34,bend:(hash(i,j,6)-.5)*.47,
+            type,scale:specimenScale(i,j,type),bend:(hash(i,j,6)-.5)*.47,
             flip:hash(i,j,7)<.5?-1:1,phase:hash(i,j,8)*TAU,dx:0,dy:0,vx:0,vy:0,id:i+':'+j,row:i,cacheKey:'r:'+i};
           row.set(j,p);
         }
+        if(p.omit){p.stamp=cycle;continue}
         const distance=p.worldZ-camera;
         if(distance<NEAR||distance>FAR)continue;
         const z=1/distance,x=W*.5+(p.worldX-sway)*focal*z,y=groundAt(x,z);
@@ -238,7 +280,7 @@
       const size=p.size,angle=p.bend+wind+Math.atan2(p.dx,size*.80)*.97,co=Math.cos(angle),si=Math.sin(angle);
       const sx=p.flip*size/p.cell,sy=clamp(1-p.dy/(size*.85),.56,1.28)*size/p.cell,ox=p.x,oy=p.y;
       canvasCtx.globalAlpha=p.alpha ?? 1;canvasCtx.setTransform(scale*co*sx,scale*si*sx,-scale*si*sy,scale*co*sy,scale*(ox-offsetX),scale*(oy-offsetY));
-      canvasCtx.drawImage(p.sheet,(p.type%3)*p.cell,Math.floor(p.type/3)*p.cell,p.cell,p.cell,-p.cell*.5,-p.cell*.983,p.cell,p.cell);
+      canvasCtx.drawImage(p.sheet,(p.type%4)*p.cell,Math.floor(p.type/4)*p.cell,p.cell,p.cell,-p.cell*.5,-p.cell*.983,p.cell,p.cell);
   }
   function windFor(p){
     const local=p.x/W;
